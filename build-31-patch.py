@@ -25,3 +25,30 @@ for name in ['native','css','js','html']:
 subprocess.check_call([sys.executable,'build-31-icons.py'])
 assert hashlib.sha256(Path('app/src/main/AndroidManifest.xml').read_bytes()).hexdigest()=='f08924c47089529b48ac5653672daf6ff7b1b588be809b37cd306f05131518ad'
 print('Original package and signing key preserved',flush=True)
+
+
+# Apply the small 1.0 update only after the previous APK source is reproduced.
+ui=json.loads(Path('build-10-ui.json').read_text())
+p=Path('app/src/main/assets/shift_widget_app.html')
+s=p.read_bytes().decode('utf-8')
+for a,b,v in reversed(ui['edits']):
+    s=s[:a]+v+s[b:]
+p.write_bytes(s.encode('utf-8'))
+p=Path('app/src/main/assets/material-dashboard.css')
+p.write_bytes(p.read_bytes()+ui['css'].encode('utf-8'))
+p=Path('app/src/main/assets/material-dashboard.js')
+s=p.read_text()
+assert s.count('3.1 Beta 1 · локальное хранение')==1
+p.write_text(s.replace('3.1 Beta 1 · локальное хранение','1.0 · локальное хранение'))
+p=Path('app/build.gradle.kts')
+s=p.read_text()
+assert 'versionCode = 32' in s and 'versionName = "3.1-beta1"' in s
+p.write_text(s.replace('versionCode = 32','versionCode = 33').replace('versionName = "3.1-beta1"','versionName = "1.0"'))
+for p,sha in {
+    'app/build.gradle.kts':'07104f96f2e1898f4b10c24b389edac37483d39ab7c9141d7dba2d0d8f95edfe',
+    'app/src/main/assets/shift_widget_app.html':'31a0d8c9be5f4182ca47c73c334428741f4efcbd3524243640ccc7274895c617',
+    'app/src/main/assets/material-dashboard.css':'de5b98a2479a06fa186c86888f6c448207132709b4aebf68dba2deaeff6b05ce',
+    'app/src/main/assets/material-dashboard.js':'76899275af75ad5d2fd23566603c882c6169df9a6076dc88fc5163ba8383c17d',
+}.items():
+    assert hashlib.sha256(Path(p).read_bytes()).hexdigest()==sha, '1.0 transfer differs: '+p
+print('Version 1.0 source verified; package and signing key unchanged',flush=True)
