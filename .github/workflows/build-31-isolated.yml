@@ -1,4 +1,4 @@
-name: Build 3.1 APK (isolated)
+name: Build 1.0 APK (isolated)
 on:
   push:
     branches: [build-3.1-beta1]
@@ -27,5 +27,5 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: ShiftWidgetApp-3.1-beta1-APK
+          name: ShiftWidgetApp-1.0-APK
           path: app/build/outputs/apk/debug/app-debug.apk
